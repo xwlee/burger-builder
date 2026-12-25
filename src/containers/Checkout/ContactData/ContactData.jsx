@@ -90,12 +90,13 @@ class ContactData extends Component {
       }
     },
     formIsValid: false,
-    loading: false
+    loading: false,
+    error: null
   }
 
   orderHandler = (event) => {
     event.preventDefault();
-    this.setState({loading: true});
+    this.setState({ loading: true, error: null });
 
     const formData = {};
     for (let formElementIdentifier in this.state.orderForm) {
@@ -107,12 +108,17 @@ class ContactData extends Component {
       orderData: formData
     };
     axios.post(`/orders/${encodeURIComponent(this.props.user.uid)}.json`, order)
-      .then(response => {
-        this.setState({loading: false});
-        this.props.history.push('/');
+      .then(() => {
+        this.props.history.push({
+          pathname: '/orders',
+          state: { orderSubmitted: true }
+        });
       })
       .catch(error => {
-        this.setState({loading: false});
+        this.setState({
+          loading: false,
+          error: error.response?.data?.error || error.message
+        });
       });
   }
 
@@ -187,6 +193,9 @@ class ContactData extends Component {
     return (
       <div className={classes.ContactData}>
         <h4>Enter you Contact Data</h4>
+        {this.state.error && (
+          <p role="alert">Order could not be saved: {this.state.error}</p>
+        )}
         {form}
       </div>
     );
