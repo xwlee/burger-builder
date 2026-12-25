@@ -1,11 +1,15 @@
 import axios from 'axios';
-import { auth, databaseURL } from './firebase';
+import { auth, databaseURL, firebaseConfigError } from './firebase';
 
 const instance = axios.create({
-  baseURL: `${databaseURL.replace(/\/$/, '')}/`
+  baseURL: databaseURL ? `${databaseURL.replace(/\/$/, '')}/` : undefined
 });
 
 instance.interceptors.request.use(async config => {
+  if (!databaseURL) {
+    throw new Error(firebaseConfigError || 'Firebase Realtime Database URL is not configured.');
+  }
+
   if (auth && auth.currentUser) {
     config.params = {
       ...config.params,

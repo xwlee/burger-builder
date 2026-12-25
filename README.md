@@ -14,9 +14,10 @@
    username or password.
 2. Copy `.env.example` to `.env.local` and fill in the web app configuration
    from Project settings. These `VITE_FIREBASE_*` values must also be set in
-   the Netlify environment.
+   the Netlify environment. Use the exact Realtime Database URL and project
+   values shown in the Firebase console.
 3. Deploy the Realtime Database rules before using the app:
-   `firebase deploy --only database --project burger-builder-95ab8`.
+   `firebase deploy --only database --project <your-project-id>`.
 
 Ingredients remain publicly readable. Orders are written under each anonymous
 user's Firebase UID and can only be read or changed by that user on that
