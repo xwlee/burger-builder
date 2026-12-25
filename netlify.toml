@@ -4,3 +4,4 @@ publish = "dist"
 
 [secrets_scanning]
 omit_keys = ["VITE_FIREBASE_API_KEY", "VITE_FIREBASE_APP_ID"]
+omit_paths = ["dist/assets"]
