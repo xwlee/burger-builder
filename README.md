@@ -6,3 +6,17 @@
 - `npm test` runs the test suite in watch mode. Use `npm test -- --run` for a
   single run.
 - `npm run build` creates a production build in `dist/`.
+
+## Firebase setup
+
+1. Enable **Email/Password** under Authentication > Sign-in method in the
+   Firebase console.
+2. Copy `.env.example` to `.env.local` and fill in the web app configuration
+   from Project settings. These `VITE_FIREBASE_*` values must also be set in
+   the Netlify environment.
+3. Deploy the Realtime Database rules before using the app:
+   `firebase deploy --only database --project burger-builder-95ab8`.
+
+Ingredients remain publicly readable. Orders are written under each user's
+Firebase UID and can only be read or changed by that user. Existing orders at
+the old shared `/orders` path have no owner information and are not migrated.

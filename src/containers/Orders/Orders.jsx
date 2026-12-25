@@ -11,10 +11,10 @@ class Orders extends Component {
   }
 
   componentDidMount() {
-    axios.get('orders.json')
+    axios.get(`orders/${encodeURIComponent(this.props.user.uid)}.json`)
       .then(res => {
         const fetchedOrders = [];
-        for (let key in res.data) {
+        for (let key in (res.data || {})) {
           fetchedOrders.push({
             ...res.data[key],
             id: key
@@ -23,13 +23,14 @@ class Orders extends Component {
         this.setState({loading: false, orders: fetchedOrders});
       })
       .catch(err => {
-        this.setState({loading: false});
+        this.setState({ loading: false, error: err.message });
       });
   }
 
   render() {
     return (
       <div>
+        {this.state.error && <p role="alert">Could not load orders: {this.state.error}</p>}
         {this.state.orders.map(order => (
           <Order 
             key={order.id}

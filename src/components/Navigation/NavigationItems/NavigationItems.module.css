@@ -8,8 +8,39 @@
   height: 100%;
 }
 
+.NavigationAction {
+  margin: 10px 0;
+  width: 100%;
+}
+
+.NavigationAction button {
+  padding: 10px;
+  border: 0;
+  background: none;
+  color: #8F5C2C;
+  font: inherit;
+  cursor: pointer;
+}
+
 @media (min-width: 500px) {
   .NavigationItems {
     flex-flow: row;
+  }
+
+  .NavigationAction {
+    display: flex;
+    align-items: center;
+    width: auto;
+    margin: 0;
+  }
+
+  .NavigationAction button {
+    height: 100%;
+    padding: 16px 10px;
+    color: white;
+  }
+
+  .NavigationAction button:hover {
+    background-color: #8F5C2C;
   }
 }

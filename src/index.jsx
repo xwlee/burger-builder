@@ -4,12 +4,15 @@ import { BrowserRouter } from 'react-router-dom';
 
 import './index.css';
 import App from './App';
+import { AuthProvider } from './contexts/AuthContext';
 import * as serviceWorker from './serviceWorker';
 
 const app = (
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>
+  <AuthProvider>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </AuthProvider>
 )
 
 ReactDOM.render(app, document.getElementById('root'));
