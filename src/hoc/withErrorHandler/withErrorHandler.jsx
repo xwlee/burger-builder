@@ -8,17 +8,24 @@ const withErrorHandler = (WrappedComponent, axios) => {
       error: null
     }
 
-    componentWillMount() {
+    constructor(props) {
+      super(props);
+      this.unmounted = false;
       this.reqInterceptor = axios.interceptors.request.use(req => {
-        this.setState({error: null});
+        if (!this.unmounted) {
+          this.setState({error: null});
+        }
         return req;
       });
       this.resInterceptor = axios.interceptors.response.use(res => res, error => {
-        this.setState({error: error});
+        if (!this.unmounted) {
+          this.setState({error: error});
+        }
       });
     }
 
     componentWillUnmount() {
+      this.unmounted = true;
       axios.interceptors.request.eject(this.reqInterceptor);
       axios.interceptors.response.eject(this.resInterceptor);
     } 

@@ -26,13 +26,21 @@ class BurgerBuilder extends Component {
   }
 
   componentDidMount() {
-    console.log(this.props);
+    this.mounted = true;
     axios.get('ingredients.json')
       .then(response => {
-        this.setState({ingredients: response.data});
+        if (this.mounted) {
+          this.setState({ingredients: response.data});
+        }
       }).catch(error => {
-        this.setState({error: true});
+        if (this.mounted) {
+          this.setState({error: true});
+        }
       });
+  }
+
+  componentWillUnmount() {
+    this.mounted = false;
   }
 
   updatePurchaseState(ingredients) {

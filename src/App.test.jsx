@@ -25,7 +25,9 @@ it('renders without crashing', () => {
       div
     );
   });
-  act(() => ReactDOM.unmountComponentAtNode(div));
+  act(() => {
+    ReactDOM.unmountComponentAtNode(div);
+  });
 });
 
 const PrivateOrders = () => <p>Private orders</p>;
@@ -55,18 +57,24 @@ const renderProtectedRoute = (user, configError = null) => {
 it('redirects users without a Firebase session to the burger builder', () => {
   const div = renderProtectedRoute(null);
   expect(div.textContent).toContain('Burger builder');
-  act(() => ReactDOM.unmountComponentAtNode(div));
+  act(() => {
+    ReactDOM.unmountComponentAtNode(div);
+  });
 });
 
 it('renders protected routes for signed-in users', () => {
   const div = renderProtectedRoute({ uid: 'user-123' });
   expect(div.textContent).toContain('Private orders');
-  act(() => ReactDOM.unmountComponentAtNode(div));
+  act(() => {
+    ReactDOM.unmountComponentAtNode(div);
+  });
 });
 
 it('shows a Firebase setup error instead of loading a protected page', () => {
   const div = renderProtectedRoute(null, 'Set Firebase config values.');
   expect(div.textContent).toContain('Firebase is unavailable');
   expect(div.textContent).toContain('Set Firebase config values.');
-  act(() => ReactDOM.unmountComponentAtNode(div));
+  act(() => {
+    ReactDOM.unmountComponentAtNode(div);
+  });
 });

@@ -44,5 +44,7 @@ it('starts an anonymous Firebase session without user credentials', async () => 
 
   expect(signInAnonymously).toHaveBeenCalledOnce();
   expect(div.textContent).toBe('anonymous-user');
-  act(() => ReactDOM.unmountComponentAtNode(div));
+  act(() => {
+    ReactDOM.unmountComponentAtNode(div);
+  });
 });

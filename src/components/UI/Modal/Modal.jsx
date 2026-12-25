@@ -9,10 +9,6 @@ class Model extends Component {
       || nextProps.children !== this.props.children;
   }
 
-  componentWillUpdate() {
-    console.log('[Model] WillUpdate');
-  }
-
   render() {
     return (
       <Fragment>
