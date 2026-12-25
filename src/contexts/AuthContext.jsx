@@ -19,8 +19,10 @@ export class AuthProvider extends Component {
   };
 
   signInPending = false;
+  mounted = false;
 
   componentDidMount() {
+    this.mounted = true;
     if (!auth) {
       this.setState({ authReady: true });
       return;
@@ -31,19 +33,24 @@ export class AuthProvider extends Component {
       user => {
         if (user) {
           this.signInPending = false;
-          this.setState({ user, authReady: true, authError: null });
+          if (this.mounted) {
+            this.setState({ user, authReady: true, authError: null });
+          }
         } else if (!this.signInPending) {
           this.retryAnonymousSignIn();
         }
       },
       error => {
         this.signInPending = false;
-        this.setState({ authReady: true, authError: error.message });
+        if (this.mounted) {
+          this.setState({ authReady: true, authError: error.message });
+        }
       }
     );
   }
 
   componentWillUnmount() {
+    this.mounted = false;
     if (this.unsubscribe) {
       this.unsubscribe();
     }
@@ -51,7 +58,9 @@ export class AuthProvider extends Component {
 
   retryAnonymousSignIn = () => {
     if (!auth) {
-      this.setState({ authReady: true });
+      if (this.mounted) {
+        this.setState({ authReady: true });
+      }
       return Promise.resolve();
     }
 
@@ -60,14 +69,21 @@ export class AuthProvider extends Component {
     }
 
     this.signInPending = true;
-    this.setState({ authReady: false, authError: null });
+    if (this.mounted) {
+      this.setState({ authReady: false, authError: null });
+    }
     this.signInPromise = signInAnonymously(auth)
       .then(({ user }) => {
-        this.setState({ user, authReady: true, authError: null });
+        this.signInPending = false;
+        if (this.mounted) {
+          this.setState({ user, authReady: true, authError: null });
+        }
       })
       .catch(error => {
         this.signInPending = false;
-        this.setState({ authReady: true, authError: error.message });
+        if (this.mounted) {
+          this.setState({ authReady: true, authError: error.message });
+        }
       });
 
     return this.signInPromise;

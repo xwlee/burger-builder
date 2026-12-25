@@ -88,7 +88,9 @@ it('shows Firebase errors when saving an order fails', async () => {
     expect.objectContaining({ price: 4.5 })
   );
   expect(div.textContent).toContain('Order could not be saved: Permission denied');
-  act(() => ReactDOM.unmountComponentAtNode(div));
+  act(() => {
+    ReactDOM.unmountComponentAtNode(div);
+  });
 });
 
 it('shows confirmation and the user order list after saving successfully', async () => {
@@ -101,5 +103,7 @@ it('shows confirmation and the user order list after saving successfully', async
 
   expect(div.textContent).toContain('Order placed successfully.');
   expect(get).toHaveBeenCalledWith('orders/test-user.json');
-  act(() => ReactDOM.unmountComponentAtNode(div));
+  act(() => {
+    ReactDOM.unmountComponentAtNode(div);
+  });
 });

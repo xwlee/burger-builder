@@ -5,13 +5,9 @@ import CheckoutSummary from '../../components/Order/CheckoutSummary/CheckoutSumm
 import ContactData from './ContactData/ContactData';
 
 class Checkout extends Component {
-  state = {
-    ingredients: null,
-    price: 0
-  }
-
-  componentWillMount() {
-    const query = new URLSearchParams(this.props.location.search);
+  constructor(props) {
+    super(props);
+    const query = new URLSearchParams(props.location.search);
     const ingredients = {};
     let price = 0;
     for (let param of query.entries()) {
@@ -22,7 +18,7 @@ class Checkout extends Component {
         ingredients[param[0]] = +param[1]
       }
     }
-    this.setState({ingredients: ingredients, totalPrice: price});
+    this.state = { ingredients, totalPrice: price };
   }
 
   checkoutCancelledHandler = () => {
