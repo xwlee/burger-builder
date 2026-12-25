@@ -1,10 +1,5 @@
 import React, { Component, createContext } from 'react';
-import {
-  createUserWithEmailAndPassword,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut as firebaseSignOut
-} from 'firebase/auth';
+import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 
 import { auth, firebaseConfigError } from '../firebase';
 
@@ -13,9 +8,7 @@ export const AuthContext = createContext({
   authReady: false,
   configError: firebaseConfigError,
   authError: null,
-  signUp: () => Promise.reject(new Error(firebaseConfigError)),
-  signIn: () => Promise.reject(new Error(firebaseConfigError)),
-  signOut: () => Promise.reject(new Error(firebaseConfigError))
+  retryAnonymousSignIn: () => Promise.resolve()
 });
 
 export class AuthProvider extends Component {
@@ -25,6 +18,8 @@ export class AuthProvider extends Component {
     authError: null
   };
 
+  signInPending = false;
+
   componentDidMount() {
     if (!auth) {
       this.setState({ authReady: true });
@@ -33,8 +28,18 @@ export class AuthProvider extends Component {
 
     this.unsubscribe = onAuthStateChanged(
       auth,
-      user => this.setState({ user, authReady: true, authError: null }),
-      error => this.setState({ authReady: true, authError: error.message })
+      user => {
+        if (user) {
+          this.signInPending = false;
+          this.setState({ user, authReady: true, authError: null });
+        } else if (!this.signInPending) {
+          this.retryAnonymousSignIn();
+        }
+      },
+      error => {
+        this.signInPending = false;
+        this.setState({ authReady: true, authError: error.message });
+      }
     );
   }
 
@@ -44,20 +49,29 @@ export class AuthProvider extends Component {
     }
   }
 
-  requireAuth = () => {
+  retryAnonymousSignIn = () => {
     if (!auth) {
-      throw new Error(firebaseConfigError);
+      this.setState({ authReady: true });
+      return Promise.resolve();
     }
-    return auth;
+
+    if (this.signInPending) {
+      return this.signInPromise;
+    }
+
+    this.signInPending = true;
+    this.setState({ authReady: false, authError: null });
+    this.signInPromise = signInAnonymously(auth)
+      .then(({ user }) => {
+        this.setState({ user, authReady: true, authError: null });
+      })
+      .catch(error => {
+        this.signInPending = false;
+        this.setState({ authReady: true, authError: error.message });
+      });
+
+    return this.signInPromise;
   };
-
-  signUp = (email, password) =>
-    createUserWithEmailAndPassword(this.requireAuth(), email, password);
-
-  signIn = (email, password) =>
-    signInWithEmailAndPassword(this.requireAuth(), email, password);
-
-  signOut = () => firebaseSignOut(this.requireAuth());
 
   render() {
     return (
@@ -65,9 +79,7 @@ export class AuthProvider extends Component {
         value={{
           ...this.state,
           configError: firebaseConfigError,
-          signUp: this.signUp,
-          signIn: this.signIn,
-          signOut: this.signOut
+          retryAnonymousSignIn: this.retryAnonymousSignIn
         }}>
         {this.props.children}
       </AuthContext.Provider>

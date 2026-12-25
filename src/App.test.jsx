@@ -5,7 +5,6 @@ import { BrowserRouter, MemoryRouter, Route } from 'react-router-dom';
 import { expect, it } from 'vitest';
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
 import { AuthContext } from './contexts/AuthContext';
-import Auth from './containers/Auth/Auth';
 import App from './App';
 
 it('renders without crashing', () => {
@@ -17,9 +16,7 @@ it('renders without crashing', () => {
         authReady: true,
         configError: null,
         authError: null,
-        signUp: () => Promise.resolve(),
-        signIn: () => Promise.resolve(),
-        signOut: () => Promise.resolve()
+        retryAnonymousSignIn: () => Promise.resolve()
       }}>
         <BrowserRouter>
           <App />
@@ -33,14 +30,20 @@ it('renders without crashing', () => {
 
 const PrivateOrders = () => <p>Private orders</p>;
 
-const renderProtectedRoute = user => {
+const renderProtectedRoute = (user, configError = null) => {
   const div = document.createElement('div');
   act(() => {
     ReactDOM.render(
-      <AuthContext.Provider value={{ user, authReady: true }}>
+      <AuthContext.Provider value={{
+        user,
+        authReady: true,
+        configError,
+        authError: null,
+        retryAnonymousSignIn: () => Promise.resolve()
+      }}>
         <MemoryRouter initialEntries={['/orders']}>
           <ProtectedRoute path="/orders" component={PrivateOrders} />
-          <Route path="/auth"><p>Sign in</p></Route>
+          <Route exact path="/"><p>Burger builder</p></Route>
         </MemoryRouter>
       </AuthContext.Provider>,
       div
@@ -49,9 +52,9 @@ const renderProtectedRoute = user => {
   return div;
 };
 
-it('redirects signed-out users from protected routes to sign in', () => {
+it('redirects users without a Firebase session to the burger builder', () => {
   const div = renderProtectedRoute(null);
-  expect(div.textContent).toContain('Sign in');
+  expect(div.textContent).toContain('Burger builder');
   act(() => ReactDOM.unmountComponentAtNode(div));
 });
 
@@ -61,27 +64,9 @@ it('renders protected routes for signed-in users', () => {
   act(() => ReactDOM.unmountComponentAtNode(div));
 });
 
-it('explains missing Firebase configuration and disables sign-in', () => {
-  const div = document.createElement('div');
-  act(() => {
-    ReactDOM.render(
-      <AuthContext.Provider value={{
-        user: null,
-        authReady: true,
-        configError: 'Firebase is not configured.',
-        authError: null,
-        signIn: () => Promise.resolve(),
-        signUp: () => Promise.resolve()
-      }}>
-        <MemoryRouter initialEntries={['/auth']}>
-          <Auth />
-        </MemoryRouter>
-      </AuthContext.Provider>,
-      div
-    );
-  });
-
-  expect(div.textContent).toContain('Firebase is not configured.');
-  expect(div.querySelector('form button').disabled).toBe(true);
+it('shows a Firebase setup error instead of loading a protected page', () => {
+  const div = renderProtectedRoute(null, 'Set Firebase config values.');
+  expect(div.textContent).toContain('Firebase is unavailable');
+  expect(div.textContent).toContain('Set Firebase config values.');
   act(() => ReactDOM.unmountComponentAtNode(div));
 });

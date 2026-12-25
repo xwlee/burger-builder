@@ -1,0 +1,14 @@
+.Status {
+  margin: 12px auto;
+  padding: 12px;
+  max-width: 600px;
+  color: #7a1010;
+  background: #fff0f0;
+  border: 1px solid #d99;
+}
+
+.Status button {
+  margin-left: 12px;
+  padding: 6px 10px;
+  cursor: pointer;
+}

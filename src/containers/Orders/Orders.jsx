@@ -30,7 +30,12 @@ class Orders extends Component {
   render() {
     return (
       <div>
-        {this.state.error && <p role="alert">Could not load orders: {this.state.error}</p>}
+        {this.state.error && (
+          <p role="alert">
+            Could not load orders. Check your Firebase connection and database
+            rules, then reload the page.
+          </p>
+        )}
         {this.state.orders.map(order => (
           <Order 
             key={order.id}

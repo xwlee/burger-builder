@@ -9,14 +9,17 @@
 
 ## Firebase setup
 
-1. Enable **Email/Password** under Authentication > Sign-in method in the
-   Firebase console.
+1. Enable **Anonymous** under Authentication > Sign-in method in the Firebase
+   console. Users are signed in automatically; they do not need to enter a
+   username or password.
 2. Copy `.env.example` to `.env.local` and fill in the web app configuration
    from Project settings. These `VITE_FIREBASE_*` values must also be set in
    the Netlify environment.
 3. Deploy the Realtime Database rules before using the app:
    `firebase deploy --only database --project burger-builder-95ab8`.
 
-Ingredients remain publicly readable. Orders are written under each user's
-Firebase UID and can only be read or changed by that user. Existing orders at
-the old shared `/orders` path have no owner information and are not migrated.
+Ingredients remain publicly readable. Orders are written under each anonymous
+user's Firebase UID and can only be read or changed by that user on that
+device/browser session. Clearing browser data or switching devices creates a
+different anonymous account. Existing orders at the old shared `/orders` path
+have no owner information and are not migrated.
